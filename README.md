@@ -62,7 +62,7 @@ docker compose -f compose.jenkins.yaml up --build -d
 docker compose -f compose.jenkins.yaml exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 ```
 
-Abre <http://localhost:8080>, desbloquea Jenkins con la contraseña inicial y termina el asistente. Si el asistente pregunta por plugins, confirma Git, GitHub, Pipeline y Docker Pipeline. Crea un ítem de tipo **Pipeline**. En **Pipeline**, selecciona **Pipeline script from SCM**, SCM **Git**, URL `https://github.com/imbryandev/turnofacil-integracion-continua`, rama `*/main` y ruta `Jenkinsfile`. Guarda y ejecuta el primer build. El archivo incluye Poll SCM (`H/2 * * * *`), para que Jenkins revise GitHub periódicamente y active el job cuando detecta pushes.
+Abre <http://localhost:8080>, desbloquea Jenkins con la contraseña inicial y termina el asistente. `jenkins/init.groovy.d/create-pipeline.groovy` crea el job **TurnoFacil-CI** automáticamente, toma `Jenkinsfile` desde `main`, programa el primer build y configura Poll SCM (`H/2 * * * *`) para detectar pushes posteriores. La consola y el historial quedan en Jenkins.
 
 Como el repositorio es público, el checkout de lectura puede ser anónimo y no necesita token. Si se vuelve privado, crea una credencial GitHub de solo lectura en **Manage Jenkins → Credentials** y selecciónala en la configuración del SCM. Las credenciales no se guardan en el código. El enlace al socket de Docker da al controlador acceso elevado al motor local; úsalo solo en desarrollo, sin exponer el puerto 8080 a Internet ni ejecutar código no confiable en el job.
 
