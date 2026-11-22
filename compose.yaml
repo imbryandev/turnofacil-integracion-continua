@@ -5,9 +5,11 @@ services:
       DATABASE_PATH: /data/turnos.db
       NOTIFICATIONS_URL: http://notificaciones:8001
     ports:
-      - "8000:8000"
+      - "${AGENDA_PORT:-8000}:8000"
     volumes:
       - agenda-data:/data
+    networks:
+      - turnofacil-network
     depends_on:
       notificaciones:
         condition: service_healthy
@@ -21,9 +23,11 @@ services:
     environment:
       DATABASE_PATH: /data/notificaciones.db
     ports:
-      - "8001:8001"
+      - "${NOTIFICATIONS_PORT:-8001}:8001"
     volumes:
       - notifications-data:/data
+    networks:
+      - turnofacil-network
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
       interval: 10s
@@ -32,3 +36,7 @@ services:
 volumes:
   agenda-data:
   notifications-data:
+networks:
+  turnofacil-network:
+    name: ${COMPOSE_NETWORK_NAME:-turnofacil-network}
+    driver: bridge

@@ -1,0 +1,30 @@
+name: CI - TurnoFácil
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build application images
+        run: docker compose build agenda notificaciones
+      - name: Build test images
+        run: docker compose -f compose.yaml -f compose.test.yaml build agenda-tests notificaciones-tests smoke-test
+      - name: Unit tests
+        run: |
+          docker compose -f compose.yaml -f compose.test.yaml run --rm --no-deps agenda-tests
+          docker compose -f compose.yaml -f compose.test.yaml run --rm --no-deps notificaciones-tests
+      - name: Service communication test
+        run: docker compose -f compose.yaml -f compose.test.yaml --profile test up --abort-on-container-exit --exit-code-from smoke-test smoke-test
+      - name: Clean up
+        if: always()
+        run: docker compose -f compose.yaml -f compose.test.yaml --profile test down --volumes --remove-orphans

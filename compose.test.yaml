@@ -1,0 +1,26 @@
+services:
+  agenda-tests:
+    build:
+      context: ./api-agenda
+      dockerfile: Dockerfile.test
+    profiles: [test]
+    networks: [turnofacil-network]
+  notificaciones-tests:
+    build:
+      context: ./servicio-notificaciones
+      dockerfile: Dockerfile.test
+    profiles: [test]
+    networks: [turnofacil-network]
+  smoke-test:
+    build:
+      context: ./scripts
+    profiles: [test]
+    environment:
+      AGENDA_URL: http://agenda:8000
+      NOTIFICATIONS_URL: http://notificaciones:8001
+    depends_on:
+      agenda:
+        condition: service_healthy
+      notificaciones:
+        condition: service_healthy
+    networks: [turnofacil-network]
