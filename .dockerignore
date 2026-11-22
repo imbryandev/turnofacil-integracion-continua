@@ -1,0 +1,17 @@
+# Repository-only outputs and local state
+.git
+.github
+entregas
+tmp
+jenkins_home
+
+# Python cache, virtual environments, databases and local secrets
+**/__pycache__/
+**/.pytest_cache/
+**/*.py[cod]
+**/*.db
+.env
+.env.*
+!.env.example
+.venv
+venv

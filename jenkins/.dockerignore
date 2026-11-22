@@ -1,0 +1,8 @@
+# Keep the Jenkins image build context limited to its Dockerfile and setup files.
+.git
+*.log
+*.jpi
+*.hpi
+jenkins_home
+.env
+.env.*
