@@ -2,7 +2,6 @@ pipeline {
     agent any
     options {
         disableConcurrentBuilds()
-        timestamps()
         buildDiscarder(logRotator(numToKeepStr: '20'))
     }
     triggers {
