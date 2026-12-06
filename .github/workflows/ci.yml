@@ -2,7 +2,6 @@ name: CI - TurnoFácil
 
 on:
   push:
-    branches: [main]
   pull_request:
     branches: [main]
 
@@ -15,8 +14,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set immutable build tag
+        run: |
+          echo "IMAGE_REPOSITORY=turnofacil" >> "$GITHUB_ENV"
+          echo "IMAGE_TAG=gha-${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          echo "GIT_COMMIT=$GITHUB_SHA" >> "$GITHUB_ENV"
       - name: Build application images
         run: docker compose build agenda notificaciones
+      - name: Verify image tags and source revision
+        run: docker image inspect --format '{{.RepoTags}} revision={{index .Config.Labels "org.opencontainers.image.revision"}} version={{index .Config.Labels "org.opencontainers.image.version"}}' turnofacil/agenda:"$IMAGE_TAG" turnofacil/notificaciones:"$IMAGE_TAG"
       - name: Build test images
         run: docker compose -f compose.yaml -f compose.test.yaml build agenda-tests notificaciones-tests smoke-test
       - name: Unit tests

@@ -1,0 +1,41 @@
+version: 2.1
+
+jobs:
+  build-and-test:
+    machine:
+      image: ubuntu-2404:current
+    steps:
+      - checkout
+      - run:
+          name: Identificar imágenes por build y commit
+          command: |
+            short_sha="${CIRCLE_SHA1:0:7}"
+            echo "export IMAGE_REPOSITORY=turnofacil" >> "$BASH_ENV"
+            echo "export IMAGE_TAG=circle-${CIRCLE_BUILD_NUM}-${short_sha}" >> "$BASH_ENV"
+            echo "export GIT_COMMIT=$CIRCLE_SHA1" >> "$BASH_ENV"
+      - run:
+          name: Construir imágenes de aplicación
+          command: docker compose build agenda notificaciones
+      - run:
+          name: Verificar tags y revisión de origen
+          command: docker image inspect --format '{{.RepoTags}} revision={{index .Config.Labels "org.opencontainers.image.revision"}} version={{index .Config.Labels "org.opencontainers.image.version"}}' "turnofacil/agenda:$IMAGE_TAG" "turnofacil/notificaciones:$IMAGE_TAG"
+      - run:
+          name: Construir imágenes de pruebas
+          command: docker compose -f compose.yaml -f compose.test.yaml build agenda-tests notificaciones-tests smoke-test
+      - run:
+          name: Pruebas unitarias
+          command: |
+            docker compose -f compose.yaml -f compose.test.yaml run --rm --no-deps agenda-tests
+            docker compose -f compose.yaml -f compose.test.yaml run --rm --no-deps notificaciones-tests
+      - run:
+          name: Prueba de comunicación por DNS de Compose
+          command: docker compose -f compose.yaml -f compose.test.yaml --profile test up --abort-on-container-exit --exit-code-from smoke-test smoke-test
+      - run:
+          name: Limpiar contenedores y volúmenes
+          command: docker compose -f compose.yaml -f compose.test.yaml --profile test down --volumes --remove-orphans
+          when: always
+
+workflows:
+  turnofacil-ci:
+    jobs:
+      - build-and-test

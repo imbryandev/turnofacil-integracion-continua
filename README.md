@@ -1,41 +1,53 @@
 # TurnoFácil — integración continua
 
-Proyecto académico de ejemplo para practicar contenedores, comunicación entre servicios y CI. Agenda registra reservas; Notificaciones persiste el aviso simulado asociado.
+Proyecto académico para practicar un flujo frecuente de desarrollo: una API registra reservas y un segundo servicio recibe y persiste la notificación simulada. El alcance incluye Docker Compose, pruebas automáticas y pipelines como código.
 
 Repositorio: <https://github.com/imbryandev/turnofacil-integracion-continua>
 
-## Servicios
+## Servicios y comunicación
 
-- `api-agenda`: API FastAPI para crear y consultar reservas; guarda datos en SQLite.
-- `servicio-notificaciones`: API FastAPI que recibe y almacena los avisos generados por una reserva.
-- Ambos servicios usan imágenes Python 3.11, usuario de aplicación sin privilegios, healthchecks y volúmenes persistentes.
-- `compose.yaml` crea la red puente `turnofacil-network`; el servicio Agenda llama a `http://notificaciones:8001`, usando DNS interno de Compose.
+- `api-agenda`: API FastAPI que crea y consulta reservas en SQLite.
+- `servicio-notificaciones`: API FastAPI que guarda los avisos simulados recibidos de Agenda.
+- Compose crea una red puente propia (`turnofacil-network`). Agenda llama a `http://notificaciones:8001`, nombre que resuelve el DNS interno de Docker.
+- Los dos servicios definen healthchecks, volúmenes persistentes y ejecución como usuario sin privilegios.
 
-## Ejecutar la entrega Docker
+## Ejecución local
 
-Requisito: Docker Desktop o Docker Engine con Docker Compose v2.
+Requisitos: Docker Desktop o Docker Engine y Docker Compose v2.
 
 ```powershell
 Copy-Item .env.example .env
 docker compose up --build -d
-docker ps
+docker compose ps
 docker network inspect turnofacil-network
 ```
 
-Documentación de las APIs: <http://localhost:8000/docs> y <http://localhost:8001/docs>. Los puertos configurables están en `.env`; usa `.env.example` como plantilla y no publiques valores privados.
+La documentación OpenAPI queda en <http://localhost:8000/docs> y <http://localhost:8001/docs>. Una prueba de extremo a extremo entre contenedores se ejecuta así:
 
-## Jenkins local
+```powershell
+docker compose -f compose.yaml -f compose.test.yaml --profile test up --build --abort-on-container-exit --exit-code-from smoke-test smoke-test
+docker compose -f compose.yaml -f compose.test.yaml --profile test down --volumes --remove-orphans
+```
 
-Jenkins requiere Docker Desktop/Engine y Docker Compose v2. El controlador se construye desde `jenkins/` con la imagen base `jenkins/jenkins:lts`; `jenkins/plugins.txt` declara Git, GitHub, Pipeline y Docker Pipeline. La configuración permanece en el volumen `jenkins-home`. Jenkins publica TCP 8080 para la interfaz y TCP 50000 para agentes entrantes.
+## Jenkins (Entrega 2)
+
+Jenkins local se define en `compose.jenkins.yaml`, usa el volumen persistente `jenkins-home`, los puertos 8080/50000 y los plugins declarados en `jenkins/plugins.txt`. El script de inicialización crea `TurnoFacil-CI`; `Jenkinsfile` conserva Checkout, Build, Test, `post` y Poll SCM (`H/2 * * * *`).
 
 ```powershell
 docker compose -f compose.jenkins.yaml up --build -d
-docker compose -f compose.jenkins.yaml exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+docker compose -f compose.jenkins.yaml ps
 ```
 
-Abre <http://localhost:8080>, desbloquea Jenkins con la contraseña inicial y termina el asistente. `jenkins/init.groovy.d/create-pipeline.groovy` crea el job **TurnoFacil-CI** automáticamente, toma `Jenkinsfile` desde `main`, programa el primer build y configura Poll SCM (`H/2 * * * *`) para detectar pushes posteriores. La consola y el historial quedan en Jenkins.
+Abre <http://localhost:8080>. En el build se etiquetan las imágenes como `turnofacil/agenda:jenkins-<build>-<commit>` y `turnofacil/notificaciones:jenkins-<build>-<commit>`. Las etiquetas OCI registran también el SHA completo. La consola inspecciona esos tags antes de correr las pruebas. No almacenes contraseñas ni tokens en este repositorio.
 
-## GitHub Actions complementario
+## GitHub Actions
 
-`.github/workflows/ci.yml` se ejecuta en cada push a `main` y en pull requests. Construye ambas imágenes y corre las mismas pruebas. GitHub Actions complementa las comprobaciones; Jenkins sigue siendo la integración principal de esta segunda entrega.
+`.github/workflows/ci.yml` se ejecuta con cada push y pull request. Construye las dos imágenes con tags asociados al número del run y SHA, verifica las etiquetas OCI, ejecuta pruebas unitarias y prueba Agenda → Notificaciones por el nombre del servicio. GitHub Actions usa runners hospedados; Jenkins sigue siendo parte del flujo solicitado para la Entrega 2.
 
+## CircleCI
+
+`.circleci/config.yml` declara el mismo build y pruebas sobre un executor Linux con Docker. Para habilitar el historial remoto, en CircleCI hay que iniciar sesión con GitHub, agregar este repositorio como proyecto y habilitar la rama `main`. El job guarda tags locales por número de build y SHA. Esta configuración no publica imágenes en un registry.
+
+## Versiones e incidencias
+
+`CHANGELOG.md` relaciona las versiones con los commits de cada entrega. `docs/diagnostico.md` documenta causas, correcciones, prevención y la evidencia disponible de los problemas encontrados durante las revisiones.
