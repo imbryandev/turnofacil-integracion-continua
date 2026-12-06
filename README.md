@@ -46,7 +46,9 @@ Abre <http://localhost:8080>. En el build se etiquetan las imágenes como `turno
 
 ## CircleCI
 
-`.circleci/config.yml` declara el mismo build y pruebas sobre un executor Linux con Docker. Para habilitar el historial remoto, inicia sesión con GitHub en CircleCI, configura este repositorio con la rama `main` y ejecuta el primer pipeline. Para publicar imágenes en GitHub Container Registry, agrega en **Project Settings → Environment Variables** las variables `GHCR_USERNAME` (usuario de GitHub) y `GHCR_TOKEN` (token con permiso de escritura de paquetes). No escribas el token en el repositorio. La publicación se limita a pushes a `main`; en ramas y pull requests se ejecutan construcción y pruebas sin publicar.
+La configuración versionada en `.circleci/config.yml` ejecuta el mismo build y pruebas sobre un executor Linux con Docker. El proyecto quedó conectado a CircleCI y su pipeline hospedado se ejecutó en el commit `dfeb749`. El [pipeline #1](https://app.circleci.com/pipelines/github/imbryandev/turnofacil-integracion-continua/1/details?workflowId=3cc91061-8682-488d-935e-4a8482068054) terminó exitosamente: construyó las imágenes de ambos servicios, ejecutó las pruebas unitarias y verificó la comunicación por DNS de Compose. Los pushes posteriores quedan conectados al proyecto.
+
+La publicación en GitHub Container Registry es opcional y todavía no está habilitada: requiere configurar `GHCR_USERNAME` y `GHCR_TOKEN` en **Project Settings → Environment Variables** de CircleCI. El token debe tener permiso de escritura de paquetes y nunca debe guardarse en Git. Sin esas variables, la etapa informa que omite la publicación; construcción y pruebas continúan normalmente.
 
 ## Versiones e incidencias
 
