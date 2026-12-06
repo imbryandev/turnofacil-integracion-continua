@@ -46,7 +46,7 @@ Abre <http://localhost:8080>. En el build se etiquetan las imágenes como `turno
 
 ## CircleCI
 
-`.circleci/config.yml` declara el mismo build y pruebas sobre un executor Linux con Docker. Para habilitar el historial remoto, en CircleCI hay que iniciar sesión con GitHub, agregar este repositorio como proyecto y habilitar la rama `main`. El job guarda tags locales por número de build y SHA. Esta configuración no publica imágenes en un registry.
+`.circleci/config.yml` declara el mismo build y pruebas sobre un executor Linux con Docker. Para habilitar el historial remoto, inicia sesión con GitHub en CircleCI, configura este repositorio con la rama `main` y ejecuta el primer pipeline. Para publicar imágenes en GitHub Container Registry, agrega en **Project Settings → Environment Variables** las variables `GHCR_USERNAME` (usuario de GitHub) y `GHCR_TOKEN` (token con permiso de escritura de paquetes). No escribas el token en el repositorio. La publicación se limita a pushes a `main`; en ramas y pull requests se ejecutan construcción y pruebas sin publicar.
 
 ## Versiones e incidencias
 

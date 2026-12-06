@@ -3,6 +3,7 @@ pipeline {
     options {
         disableConcurrentBuilds()
         buildDiscarder(logRotator(numToKeepStr: '20'))
+        skipDefaultCheckout(true)
     }
     triggers {
         // Poll SCM revisa GitHub cada dos minutos y ejecuta el job al detectar cambios.

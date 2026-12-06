@@ -31,6 +31,26 @@ jobs:
           name: Prueba de comunicación por DNS de Compose
           command: docker compose -f compose.yaml -f compose.test.yaml --profile test up --abort-on-container-exit --exit-code-from smoke-test smoke-test
       - run:
+          name: Publicar imágenes en GitHub Container Registry
+          command: |
+            if [ "${CIRCLE_BRANCH:-}" != "main" ] || [ -n "${CIRCLE_PULL_REQUEST:-}" ]; then
+              echo "Publicación omitida: solo se publica desde push a main."
+              exit 0
+            fi
+            if [ -z "${GHCR_USERNAME:-}" ] || [ -z "${GHCR_TOKEN:-}" ]; then
+              echo "Publicación omitida: configura GHCR_USERNAME y GHCR_TOKEN en las variables del proyecto CircleCI."
+              exit 0
+            fi
+            owner="$(printf '%s' "$CIRCLE_PROJECT_USERNAME" | tr '[:upper:]' '[:lower:]')"
+            agenda="ghcr.io/${owner}/turnofacil-agenda:${IMAGE_TAG}"
+            notificaciones="ghcr.io/${owner}/turnofacil-notificaciones:${IMAGE_TAG}"
+            printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GHCR_USERNAME" --password-stdin
+            docker tag "turnofacil/agenda:${IMAGE_TAG}" "$agenda"
+            docker tag "turnofacil/notificaciones:${IMAGE_TAG}" "$notificaciones"
+            docker push "$agenda"
+            docker push "$notificaciones"
+            docker logout ghcr.io
+      - run:
           name: Limpiar contenedores y volúmenes
           command: docker compose -f compose.yaml -f compose.test.yaml --profile test down --volumes --remove-orphans
           when: always

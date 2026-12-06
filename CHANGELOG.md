@@ -2,13 +2,11 @@
 
 Este archivo sigue versionado semántico (`MAJOR.MINOR.PATCH`). Los tags publicados en GitHub identifican los commits de cierre de cada avance; la versión mayor cambia al cerrar una entrega académica.
 
-## [3.0.0] — Entrega 3 — 2026-12-05
-
-La etiqueta se asignará al commit de cierre después de activar y validar los dos servicios de CI en la nube.
+## [3.0.0] — Entrega 3 — 2026-12-05 — `5572bf2`
 
 ### Añadido
 
-- Pipeline de CircleCI con construcción de imágenes, pruebas unitarias y verificación de comunicación entre servicios.
+- Configuración versionada de CircleCI con construcción de imágenes, pruebas unitarias y verificación de comunicación entre servicios; la activación del proyecto hospedado requiere vincular la cuenta.
 - Tags por número de build y SHA para Jenkins, GitHub Actions y CircleCI, con etiquetas OCI de revisión y versión.
 - Registro de diagnóstico con causas, soluciones, prevención y referencias verificables.
 
@@ -23,6 +21,17 @@ La etiqueta se asignará al commit de cierre después de activar y validar los d
 ### Corregido
 
 - GitHub Actions limita `push` a ramas para que crear un tag de versión no genere un segundo build redundante.
+
+## [3.0.2] — Refuerzo de CI — 2026-12-05
+
+### Corregido
+
+- Actualizada `actions/checkout` a v7 para retirar la advertencia de Node.js 20 del run anterior.
+- Jenkins evita el checkout declarativo duplicado y conserva el stage Checkout explícito.
+
+### Añadido
+
+- Publicación condicional de las dos imágenes a GHCR desde CircleCI cuando se agregan credenciales de proyecto; los secretos no se guardan en Git.
 
 ## [2.1.0] — Corrección de Entrega 2 — 2026-12-05
 
