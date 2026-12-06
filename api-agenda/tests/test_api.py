@@ -21,7 +21,7 @@ def test_create_reservation_persists_and_notifies(monkeypatch, tmp_path):
             "customer_name": "Ana Pérez", "email": "ana@example.com",
             "service": "Corte de cabello", "starts_at": "2026-12-10T15:00:00",
         })
-        assert response.status_code == 200  # fallo controlado para validar el gate de CI
+        assert response.status_code == 201
         assert response.json()["id"] == 1
         assert client.get("/reservations").json()[0]["customer_name"] == "Ana Pérez"
     assert calls[0][0] == f"{agenda.NOTIFICATIONS_URL}/internal/notifications"
