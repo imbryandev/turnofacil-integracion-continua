@@ -18,6 +18,12 @@ La etiqueta se asignará al commit de cierre después de activar y validar los d
 - Workflow GitHub Actions ejecutado en push a cualquier rama y en pull requests hacia `main`.
 - Guía de ejecución local, Jenkins y los dos proveedores de CI en el README.
 
+## [3.0.1] — Ajuste de disparadores — 2026-12-05
+
+### Corregido
+
+- GitHub Actions limita `push` a ramas para que crear un tag de versión no genere un segundo build redundante.
+
 ## [2.1.0] — Corrección de Entrega 2 — 2026-12-05
 
 ### Mejorado
