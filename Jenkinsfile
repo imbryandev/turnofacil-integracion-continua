@@ -20,7 +20,15 @@ pipeline {
         }
         stage('Build') {
             steps {
+                script {
+                    def shortCommit = sh(script: 'git rev-parse --short=7 HEAD', returnStdout: true).trim()
+                    env.GIT_COMMIT = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+                    env.IMAGE_REPOSITORY = 'turnofacil'
+                    env.IMAGE_TAG = "jenkins-${env.BUILD_NUMBER}-${shortCommit}"
+                }
+                sh 'echo "Building $IMAGE_REPOSITORY/agenda:$IMAGE_TAG and $IMAGE_REPOSITORY/notificaciones:$IMAGE_TAG from $GIT_COMMIT"'
                 sh 'docker compose build agenda notificaciones'
+                sh '''docker image inspect --format '{{.RepoTags}} revision={{index .Config.Labels "org.opencontainers.image.revision"}} version={{index .Config.Labels "org.opencontainers.image.version"}}' "$IMAGE_REPOSITORY/agenda:$IMAGE_TAG" "$IMAGE_REPOSITORY/notificaciones:$IMAGE_TAG"'''
                 sh 'docker compose -f compose.yaml -f compose.test.yaml build agenda-tests notificaciones-tests smoke-test'
             }
         }

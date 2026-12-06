@@ -1,6 +1,11 @@
 services:
   agenda:
-    build: ./api-agenda
+    image: ${IMAGE_REPOSITORY:-turnofacil}/agenda:${IMAGE_TAG:-local}
+    build:
+      context: ./api-agenda
+      labels:
+        org.opencontainers.image.revision: ${GIT_COMMIT:-local}
+        org.opencontainers.image.version: ${IMAGE_TAG:-local}
     environment:
       DATABASE_PATH: /data/turnos.db
       NOTIFICATIONS_URL: http://notificaciones:8001
@@ -19,7 +24,12 @@ services:
       timeout: 3s
       retries: 5
   notificaciones:
-    build: ./servicio-notificaciones
+    image: ${IMAGE_REPOSITORY:-turnofacil}/notificaciones:${IMAGE_TAG:-local}
+    build:
+      context: ./servicio-notificaciones
+      labels:
+        org.opencontainers.image.revision: ${GIT_COMMIT:-local}
+        org.opencontainers.image.version: ${IMAGE_TAG:-local}
     environment:
       DATABASE_PATH: /data/notificaciones.db
     ports:
