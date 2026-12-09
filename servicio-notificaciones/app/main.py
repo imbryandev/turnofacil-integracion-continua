@@ -35,7 +35,7 @@ def init_db():
 
 init_db()
 
-
+# Nuevo comentario
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "notificaciones"}
